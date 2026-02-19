@@ -963,10 +963,18 @@ pub fn has_webp_header(bytes: &[u8]) -> bool {
     bytes.len() >= 12 && &bytes[0..4] == b"RIFF" && &bytes[8..12] == b"WEBP"
 }
 
+fn is_jxl_uri(uri: &str) -> bool {
+    uri.ends_with(".jxl") || uri.contains(".jxl#")
+}
+
+pub fn has_jxl_header(bytes: &[u8]) -> bool {
+    bytes.starts_with(b"\x00\x00\x00\x0CJXL\x20\x0D\x0A\x87\x0A") || bytes.starts_with(b"\xFF\x0A")
+}
+
 fn is_animated_image_uri(uri: &str) -> bool {
-    is_gif_uri(uri) || is_webp_uri(uri)
+    is_gif_uri(uri) || is_webp_uri(uri) || is_jxl_uri(uri)
 }
 
 fn are_animated_image_bytes(bytes: &[u8]) -> bool {
-    has_gif_magic_header(bytes) || has_webp_header(bytes)
+    has_gif_magic_header(bytes) || has_webp_header(bytes) || has_jxl_header(bytes)
 }
